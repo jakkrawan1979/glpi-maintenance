@@ -1,0 +1,84 @@
+# ระบบ Maintenance Computer (GLPI 12)
+
+เปิดใช้งาน: `./setup.sh` แล้วเข้า http://localhost:8080  (รหัสผ่านอยู่ใน `CREDENTIALS.txt` — เก็บให้ดี/ลบเมื่อแจกจ่ายแล้ว)
+
+## ผู้ใช้
+| กลุ่ม | บัญชี | สิทธิ์ |
+|---|---|---|
+| ผู้ดูแล | `glpi` | ทุกอย่าง |
+| ช่าง 6 คน | nut, ford, jo, guy, mick, nueng | Technician เห็นทุกบริษัท |
+| ลูกค้า 17 บริษัท | cust01…cust19 | Self-Service เห็นเฉพาะ Ticket ของบริษัทตัวเอง + แจ้งซ่อมออนไลน์ได้ |
+บัญชีตัวอย่างเดิม (tech/normal/post-only) ถูกปิดแล้ว
+
+## การแจ้งซ่อม
+- **ออนไลน์:** ลูกค้าล็อกอิน > แค็ตตาล็อกบริการ > "แจ้งซ่อม / แจ้งปัญหา"
+- **Walk-in / โทร:** ช่างกด + สร้างใบแจ้งซ่อม แล้วเลือก "แหล่งคำร้องขอ" = Walk-in / โทรศัพท์
+- **PM ตามรอบ:** สร้างอัตโนมัติ 14 วันก่อนถึงกำหนด (1 มี.ค., 1 ก.ค., 1 พ.ย. ทุกปี ต่อบริษัท) ที่เมนู ใบแจ้งซ่อมแบบวนซ้ำ
+
+## ข้อมูลที่นำเข้า (`import/`)
+MA.sql → 17 Entity, 108 Location, 416 Computer, 1,857 Ticket (ปิดแล้ว, ผูกเครื่อง+ช่าง). `import_ma.py` ทำซ้ำได้ / `--wipe` ลบ
+
+## การแจ้งเตือน Discord / LINE OA
+
+Webhook 6 รายการถูกสร้างไว้แล้วใน GLPI (ปิดอยู่ รอตั้งค่า URL/token):
+
+| # | ชื่อ | เหตุการณ์ |
+|---|------|-----------|
+| 1–3 | Discord – … | ใบแจ้งซ่อมใหม่ / อัปเดต / ข้อความตอบกลับ |
+| 4–6 | LINE OA – … | เดียวกัน ส่งผ่าน Messaging API |
+
+### ตั้งค่า Discord
+```bash
+./notify/notify-config.sh discord --url "https://discord.com/api/webhooks/XXX/YYY"
+```
+
+### ตั้งค่า LINE OA (Messaging API)
+```bash
+# ส่งถึง userId เฉพาะ:
+./notify/notify-config.sh line --token "Channel-Access-Token" --to "Uxxxxxxxx"
+
+# หรือ broadcast ถึงผู้ติดตามทุกคน:
+./notify/notify-config.sh line --token "Channel-Access-Token" --broadcast
+```
+> **LINE Notify ถูกยกเลิก พ.ค. 2025** — ใช้ LINE Messaging API แทน
+> สร้าง Channel Access Token ที่: https://developers.line.biz > Messaging API channel > Messaging API tab
+
+### เปิด/ปิดแต่ละช่องทาง
+```bash
+./notify/notify-config.sh status          # ดูสถานะ
+./notify/notify-config.sh disable discord # ปิด Discord ชั่วคราว
+./notify/notify-config.sh enable all      # เปิดทั้งหมด
+```
+
+### ตั้งค่าด้วยมือ (UI)
+ตั้งค่า > Webhooks — แก้ URL และเปิด is_active ต่อรายการ
+
+### หมายเหตุ
+- Webhook ส่งผ่าน cron ทุก ~1 นาที (cron รันอยู่ใน container glpi อัตโนมัติ)
+- "อัปเดตใบแจ้งซ่อม" จะ fire ทุกครั้งที่มีการแก้ไข รวมถึงมอบหมายงานและปิดงาน — ถ้ารับมากเกินไปสามารถปิดได้: `./notify/notify-config.sh disable discord` แล้วเปิดเฉพาะ id ที่ต้องการใน UI
+- เนื้อหา Twig template อยู่ใน `notify/add_webhooks.py` (แก้แล้วรันใหม่เพื่อ recreate)
+
+## Cloudflare Tunnel (เปิดอินเทอร์เน็ตแบบปลอดภัย)
+
+ใช้ Cloudflare Tunnel แทน reverse proxy ทั่วไป — ไม่ต้องเปิด port บน firewall เลย
+
+```bash
+./tunnel-setup.sh           # ดูขั้นตอน
+./tunnel-setup.sh --token <TUNNEL_TOKEN>   # ตั้งค่าและสตาร์ท
+```
+
+ขั้นตอนสร้าง token:
+1. https://one.dash.cloudflare.com > Zero Trust > Networks > Tunnels > Create
+2. ตั้ง Public hostname: `glpi.yourdomain.com` → Service: `http://glpi:80`
+3. คัดลอก token มาใส่ `--token`
+4. ตั้ง URL ใน GLPI:
+   ```bash
+   docker compose exec glpi php bin/console config:set url_base "https://glpi.yourdomain.com"
+   ```
+
+เมื่อใช้ tunnel แล้ว Webhook Discord/LINE จะทำงานได้ทันที (GLPI ส่งออกสาธารณะ ไม่ติดบล็อก private IP)
+
+## ดูแลระบบ
+- สำรอง: `./backup.sh` (ตั้ง cron ได้) / กู้คืน: `./restore.sh backups/db-….sql.gz`
+- อัปเดต: แก้ tag ใน docker-compose.yml แล้ว `docker compose pull && docker compose up -d`
+- SMTP: ตั้งค่า > การแจ้งเตือน > อีเมล (ถ้าต้องการส่งอีเมลด้วย)
