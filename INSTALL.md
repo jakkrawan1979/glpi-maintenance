@@ -254,3 +254,35 @@ docker compose exec glpi php front/cron.php
 docker compose --profile tunnel logs tunnel
 # ตรวจ token ใน .env: CLOUDFLARE_TUNNEL_TOKEN=
 ```
+
+---
+
+## ขั้นตอนที่ 9 — สร้าง QR Code สำหรับเครื่องคอมพิวเตอร์
+
+ติดสติ๊กเกอร์บนเครื่องแต่ละเครื่อง — ช่างสแกนแล้วเปิดหน้าเครื่องใน GLPI ทันที
+
+### เปิด API (ครั้งแรกครั้งเดียว)
+```bash
+docker compose exec glpi php bin/console config:set enable_api 1
+docker compose exec -T db mariadb -uglpi -p$(grep GLPI_DB_PASSWORD .env | cut -d= -f2) glpi \
+  -e "INSERT IGNORE INTO glpi_apiclients
+        (name,is_active,ipv4_range_start,ipv4_range_end,app_token_date,date_creation,date_mod)
+      VALUES ('QR-gen',1,0,4294967295,NOW(),NOW(),NOW());"
+```
+
+### สร้าง QR code
+```bash
+pip3 install qrcode[pil] pillow
+
+# ทุกเครื่อง (ใช้ URL localhost)
+python3 qr/generate_qr.py
+
+# ถ้าใช้ Cloudflare Tunnel (แนะนำ — URL ที่ติดสติ๊กเกอร์ต้องเป็น public URL)
+GLPI_BASE_URL="https://glpi.yourdomain.com" python3 qr/generate_qr.py
+
+# กรองเฉพาะบริษัท
+python3 qr/generate_qr.py --entity "ชื่อบริษัท"
+```
+
+### พิมพ์
+เปิด `qr/output/qr-sheet.html` → Ctrl+P → A4, ไม่มีขอบ → ได้ 4 คอลัมน์ต่อหน้า

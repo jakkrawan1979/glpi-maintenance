@@ -4,3 +4,4 @@ backups/
 import/state.json
 import/ma.jsonl
 import/MA.sql
+qr/output/
