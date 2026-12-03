@@ -146,7 +146,7 @@ fi
 
 # ── ติดตั้ง pip packages สำหรับ QR (ถ้ามี pip3) ───────────────
 if command -v pip3 &>/dev/null; then
-  pip3 install -q qrcode[pil] pillow 2>/dev/null && ok "qrcode/pillow พร้อมแล้ว" || true
+  pip3 install -q --break-system-packages qrcode[pil] pillow 2>/dev/null && ok "qrcode/pillow พร้อมแล้ว" || true
 fi
 
 # ── สรุป ───────────────────────────────────────────────────────
