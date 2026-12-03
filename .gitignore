@@ -5,3 +5,6 @@ import/state.json
 import/ma.jsonl
 import/MA.sql
 qr/output/
+qr/__pycache__/
+__pycache__/
+*.pyc
