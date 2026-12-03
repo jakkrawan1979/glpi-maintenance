@@ -1,5 +1,35 @@
 # คู่มือติดตั้ง GLPI Maintenance Computer System
 
+## วิธีติดตั้งเร็ว (อัตโนมัติ)
+
+> repo นี้เป็น **private** — ต้องใช้ GitHub Personal Access Token
+
+```bash
+# clone + ติดตั้งอัตโนมัติ
+git clone https://<GITHUB_TOKEN>@github.com/jakkrawan1979/glpi-maintenance.git /opt/glpi-maintenance
+cd /opt/glpi-maintenance
+sudo bash install-server.sh
+```
+
+**พร้อม Cloudflare Tunnel:**
+```bash
+git clone https://<GITHUB_TOKEN>@github.com/jakkrawan1979/glpi-maintenance.git /opt/glpi-maintenance \
+  && cd /opt/glpi-maintenance \
+  && TUNNEL_TOKEN="eyJ..." sudo -E bash install-server.sh
+```
+
+**ตัวเลือกเพิ่มเติม (ตั้งก่อนรัน):**
+
+| ตัวแปร | ค่าเริ่มต้น | คำอธิบาย |
+|--------|------------|----------|
+| `GLPI_PORT` | `8080` | port ที่ต้องการ |
+| `TUNNEL_TOKEN` | — | Cloudflare Tunnel token |
+| `INSTALL_DIR` | `/opt/glpi-maintenance` | โฟลเดอร์ติดตั้ง |
+
+---
+
+## ติดตั้งทีละขั้นตอน (manual)
+
 ## ความต้องการของระบบ
 
 | รายการ | เวอร์ชันขั้นต่ำ |

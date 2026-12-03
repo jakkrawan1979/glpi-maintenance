@@ -1,6 +1,32 @@
 # ระบบ Maintenance Computer (GLPI 12)
 
-เปิดใช้งาน: `./setup.sh` แล้วเข้า http://localhost:8080  (รหัสผ่านอยู่ใน `CREDENTIALS.txt` — เก็บให้ดี/ลบเมื่อแจกจ่ายแล้ว)
+## ติดตั้งบน Server (อัตโนมัติ)
+
+> repo นี้เป็น **private** — ต้องใช้ GitHub Token ในการ clone
+
+```bash
+# 1) clone โปรเจค
+git clone https://<GITHUB_TOKEN>@github.com/jakkrawan1979/glpi-maintenance.git /opt/glpi-maintenance
+cd /opt/glpi-maintenance
+
+# 2) รัน script ติดตั้งอัตโนมัติ (ต้องใช้ root)
+sudo bash install-server.sh
+```
+
+**พร้อม Cloudflare Tunnel ในคำสั่งเดียว:**
+```bash
+git clone https://<GITHUB_TOKEN>@github.com/jakkrawan1979/glpi-maintenance.git /opt/glpi-maintenance \
+  && cd /opt/glpi-maintenance \
+  && TUNNEL_TOKEN="eyJ..." sudo -E bash install-server.sh
+```
+
+script จะ: ติดตั้ง Docker → clone/update repo → สร้าง `.env` → รัน GLPI → ตั้ง cron backup ทุกวัน ตี 2
+
+ดูรายละเอียดทุกขั้นตอนได้ที่ [INSTALL.md](INSTALL.md)
+
+---
+
+เปิดใช้งาน (local): `./setup.sh` แล้วเข้า http://localhost:8080  (รหัสผ่านอยู่ใน `CREDENTIALS.txt` — เก็บให้ดี/ลบเมื่อแจกจ่ายแล้ว)
 
 ## ผู้ใช้
 | กลุ่ม | บัญชี | สิทธิ์ |
