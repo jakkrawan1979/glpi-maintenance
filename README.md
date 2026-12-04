@@ -122,7 +122,7 @@ git pull
 docker compose up -d
 ```
 
-เปลี่ยนโลโก้ (หน้า login + เมนูด้านข้าง + เมนูย่อ — เก็บใน DB ไม่หายเมื่อ recreate container):
+เปลี่ยนโลโก้และข้อความท้ายหน้า login (หน้า login + เมนูด้านข้าง + เมนูย่อ — เก็บใน DB ไม่หายเมื่อ recreate container):
 ```bash
 ./logo/apply_logo.sh
 ```
@@ -135,6 +135,8 @@ docker compose up -d
 | `logo_web.png` | หน้า login (พื้นขาว) — แนะนำกว้าง ~600px |
 | `logo_web_light.png` | เมนูด้านข้าง (พื้นเข้ม) — ตัวอักษรสีขาว ~400px |
 | `logo_icon.png` / `logo_icon_light.png` | เมนูแบบย่อ — ไอคอนสี่เหลี่ยม ~96px |
+
+ข้อความท้ายหน้า login (ชื่อบริษัท ที่อยู่ เบอร์โทร) แก้ได้ที่ `FOOTER_LINES` ด้านบนของ `logo/apply_logo.sh` แล้วรันใหม่
 
 > GLPI 12 ไม่ได้อ่านไฟล์ใน `public/pics/logos/` โดยตรง การ `docker cp` ทับไฟล์จึงไม่ได้ผล
 
