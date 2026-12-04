@@ -104,7 +104,32 @@ Webhook 6 รายการถูกสร้างไว้แล้วใน 
 
 เมื่อใช้ tunnel แล้ว Webhook Discord/LINE จะทำงานได้ทันที (GLPI ส่งออกสาธารณะ ไม่ติดบล็อก private IP)
 
+## อัปเดตโปรเจคจาก GitHub
+
+```bash
+cd /opt/glpi-maintenance
+git pull
+```
+
+ถ้า branch diverged (มี local commit ค้างอยู่):
+```bash
+git reset --hard origin/main
+git pull
+```
+
+หลัง pull แล้วถ้ามีการเปลี่ยนแปลง docker-compose หรือ config:
+```bash
+docker compose up -d
+```
+
+สร้าง logo ใหม่หลัง pull:
+```bash
+pip3 install pillow scipy --break-system-packages 2>/dev/null || true
+python3 logo/generate_logo.py
+docker cp logo/output/logo.png glpi-maintenance-glpi-1:/var/www/glpi/public/pics/logos/logo-GLPI-250-white.png
+```
+
 ## ดูแลระบบ
 - สำรอง: `./backup.sh` (ตั้ง cron ได้) / กู้คืน: `./restore.sh backups/db-….sql.gz`
-- อัปเดต: แก้ tag ใน docker-compose.yml แล้ว `docker compose pull && docker compose up -d`
+- อัปเดต GLPI: แก้ tag ใน docker-compose.yml แล้ว `docker compose pull && docker compose up -d`
 - SMTP: ตั้งค่า > การแจ้งเตือน > อีเมล (ถ้าต้องการส่งอีเมลด้วย)
