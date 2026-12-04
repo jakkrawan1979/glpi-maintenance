@@ -122,11 +122,10 @@ git pull
 docker compose up -d
 ```
 
-สร้าง logo ใหม่หลัง pull:
+เปลี่ยนโลโก้ (เก็บใน DB ไม่หายเมื่อ recreate container):
 ```bash
-pip3 install pillow scipy --break-system-packages 2>/dev/null || true
-python3 logo/generate_logo.py
-docker cp logo/output/logo.png glpi-maintenance-glpi-1:/var/www/glpi/public/pics/logos/logo-GLPI-250-white.png
+./logo/apply_logo.sh                      # ใช้ logo/output/logo_web.png
+./logo/apply_logo.sh path/to/other.png    # หรือไฟล์อื่น
 ```
 
 ## ดูแลระบบ
