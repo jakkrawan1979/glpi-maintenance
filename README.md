@@ -122,11 +122,21 @@ git pull
 docker compose up -d
 ```
 
-เปลี่ยนโลโก้ (เก็บใน DB ไม่หายเมื่อ recreate container):
+เปลี่ยนโลโก้ (หน้า login + เมนูด้านข้าง + เมนูย่อ — เก็บใน DB ไม่หายเมื่อ recreate container):
 ```bash
-./logo/apply_logo.sh                      # ใช้ logo/output/logo_web.png
-./logo/apply_logo.sh path/to/other.png    # หรือไฟล์อื่น
+./logo/apply_logo.sh
 ```
+แล้วกด Ctrl+Shift+R ที่หน้าเว็บ
+
+ใช้ไฟล์ PNG (พื้นโปร่งใส) 4 ไฟล์ใน `logo/output/` — ถ้าจะเปลี่ยนโลโก้ ให้แทนที่ไฟล์ชื่อเดิมแล้วรันสคริปต์ใหม่:
+
+| ไฟล์ | ใช้ที่ |
+|---|---|
+| `logo_web.png` | หน้า login (พื้นขาว) — แนะนำกว้าง ~600px |
+| `logo_web_light.png` | เมนูด้านข้าง (พื้นเข้ม) — ตัวอักษรสีขาว ~400px |
+| `logo_icon.png` / `logo_icon_light.png` | เมนูแบบย่อ — ไอคอนสี่เหลี่ยม ~96px |
+
+> GLPI 12 ไม่ได้อ่านไฟล์ใน `public/pics/logos/` โดยตรง การ `docker cp` ทับไฟล์จึงไม่ได้ผล
 
 ## ดูแลระบบ
 - สำรอง: `./backup.sh` (ตั้ง cron ได้) / กู้คืน: `./restore.sh backups/db-….sql.gz`
